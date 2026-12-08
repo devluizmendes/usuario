@@ -4,6 +4,7 @@ import com.mendes.usuario.business.converter.UsuarioConverter;
 import com.mendes.usuario.business.dto.UsuarioDTO;
 import com.mendes.usuario.infrastructure.entity.Usuario;
 import com.mendes.usuario.infrastructure.exceptions.ConflicException;
+import com.mendes.usuario.infrastructure.exceptions.ResourceNotFoundException;
 import com.mendes.usuario.infrastructure.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -36,6 +37,11 @@ public class UsuarioService {
     public boolean verificaEmailExistente(String email){
         return usuarioRepository.existsByEmail(email);
     }
-
+    public Usuario buscarUsuarioPorEmail(String email){
+        return usuarioRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("Não existe este email" + email));
+    }
+    public void deletaUsuarioPorEmail(String email){
+        usuarioRepository.deleteByEmail(email);
+    }
 
 }
