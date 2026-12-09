@@ -43,7 +43,7 @@ public class JwtUtil {
                 .parseSignedClaims(token)
                 .getPayload();
     }
-    public String extractUsername(String token) {
+    public String extrairEmailDoToken(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
@@ -56,7 +56,7 @@ public class JwtUtil {
     }
 
     public boolean validateToken(String token, String username) {
-        final String extractUsername = extractUsername(token);
+        final String extractUsername = extrairEmailDoToken(token);
         return (extractUsername.equals(username) && !isTokenExpired(token));
     }
 }

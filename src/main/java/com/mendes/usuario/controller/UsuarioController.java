@@ -1,8 +1,9 @@
 package com.mendes.usuario.controller;
 
 import  com.mendes.usuario.business.UsuarioService;
+import com.mendes.usuario.business.dto.EnderecoDTO;
+import com.mendes.usuario.business.dto.TelefoneDTO;
 import com.mendes.usuario.business.dto.UsuarioDTO;
-import com.mendes.usuario.infrastructure.entity.Usuario;
 import com.mendes.usuario.infrastructure.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -31,7 +32,7 @@ public class UsuarioController {
         return "Bearer " + jwtUtil.generateToken(authentication.getName());
     }
     @GetMapping
-    public ResponseEntity<Usuario> buscaUsuarioPorEmail(@RequestParam("email") String email){
+    public ResponseEntity<UsuarioDTO> buscaUsuarioPorEmail(@RequestParam("email") String email){
         return ResponseEntity.ok(usuarioService.buscarUsuarioPorEmail(email));
     }
     @DeleteMapping("/{email}")
@@ -39,6 +40,19 @@ public class UsuarioController {
         usuarioService.deletaUsuarioPorEmail(email);
         return ResponseEntity.ok().build();
     }
-
+    @PutMapping
+    public ResponseEntity<UsuarioDTO> atulizarDados(@RequestBody UsuarioDTO dto, @RequestHeader("Autorization") String token){
+        return ResponseEntity.ok(usuarioService.atualizarDadosUsuario(token, dto));
+    }
+    @PutMapping("/endereco")
+    public ResponseEntity<EnderecoDTO> atualiuzarEndereco(@RequestBody EnderecoDTO dto,
+                                                          @RequestParam("id") Long id){
+        return ResponseEntity.ok(usuarioService.atualizarEndereco(id, dto));
+    }
+    @PutMapping("/telefone")
+    public ResponseEntity<TelefoneDTO> atualiuzarTelefone(@RequestBody TelefoneDTO dto,
+                                                          @RequestParam("id") Long id){
+        return ResponseEntity.ok(usuarioService.atualizarTelefone(id, dto));
+    }
 
 }
