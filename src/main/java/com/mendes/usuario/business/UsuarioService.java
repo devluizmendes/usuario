@@ -6,6 +6,7 @@ import com.mendes.usuario.infrastructure.entity.Usuario;
 import com.mendes.usuario.infrastructure.exceptions.ConflicException;
 import com.mendes.usuario.infrastructure.exceptions.ResourceNotFoundException;
 import com.mendes.usuario.infrastructure.repository.UsuarioRepository;
+import com.mendes.usuario.infrastructure.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final UsuarioConverter usuarioConverter;
     private final PasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil;
 
     public UsuarioDTO salvaUsuario(UsuarioDTO usuarioDTO){
         emailExiste(usuarioDTO.getEmail());
@@ -44,4 +46,13 @@ public class UsuarioService {
         usuarioRepository.deleteByEmail(email);
     }
 
+    public UsuarioDTO atualizarDadosUsuario(String token, UsuarioDTO dto){
+        String email = jwtUtil.extrairEmailDoToken(token.substring(7));
+        dto.setSenha(dto.getSenha() != null ? passwordEncoder.encode(dto.getSenha()) : null);
+        Usuario usuarioEntity = usuarioRepository.findByEmail(email).
+                orElseThrow(() -> new RuntimeException("email nao localizado"));
+        Usuario usuario = usuarioConverter.updateUsuario(dto, usuarioEntity);
+        usuario.setSenha(passwordEncoder.encode(usuario.getPassword()));
+        return usuarioConverter.paraUsuarioDTO(usuarioRepository.save(usuarioEntity));
+    }
 }
