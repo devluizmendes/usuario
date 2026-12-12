@@ -1,6 +1,6 @@
 package com.mendes.usuario.controller;
 
-import  com.mendes.usuario.business.UsuarioService;
+import com.mendes.usuario.business.UsuarioService;
 import com.mendes.usuario.business.dto.EnderecoDTO;
 import com.mendes.usuario.business.dto.TelefoneDTO;
 import com.mendes.usuario.business.dto.UsuarioDTO;
@@ -36,12 +36,12 @@ public class UsuarioController {
         return ResponseEntity.ok(usuarioService.buscarUsuarioPorEmail(email));
     }
     @DeleteMapping("/{email}")
-    public ResponseEntity<Void> deletaUsuarioPorEmail(@PathVariable String email){
+    public ResponseEntity<Void> deletaUsuarioPorEmail(@PathVariable String email) {
         usuarioService.deletaUsuarioPorEmail(email);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
     @PutMapping
-    public ResponseEntity<UsuarioDTO> atulizarDados(@RequestBody UsuarioDTO dto, @RequestHeader("Autorization") String token){
+    public ResponseEntity<UsuarioDTO> atulizarDados(@RequestBody UsuarioDTO dto, @RequestHeader("Authorization") String token){
         return ResponseEntity.ok(usuarioService.atualizarDadosUsuario(token, dto));
     }
     @PutMapping("/endereco")
@@ -53,6 +53,18 @@ public class UsuarioController {
     public ResponseEntity<TelefoneDTO> atualiuzarTelefone(@RequestBody TelefoneDTO dto,
                                                           @RequestParam("id") Long id){
         return ResponseEntity.ok(usuarioService.atualizarTelefone(id, dto));
+    }
+    @PostMapping("/telefone")
+    public ResponseEntity<TelefoneDTO> cadastraTelefone(@RequestBody TelefoneDTO dto,
+                                                          @RequestHeader("Authorization") String token){
+        return ResponseEntity.ok(usuarioService.cadastraTelefone(token, dto));
+    }
+
+    @PostMapping("/endereco")
+    public ResponseEntity<EnderecoDTO> cadastraEndereco(@RequestBody EnderecoDTO dto,
+                                                         @RequestHeader("Authorization") String token){
+        return ResponseEntity.ok(usuarioService.cadastraEndereco(token, dto));
+
     }
 
 }

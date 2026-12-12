@@ -2,11 +2,12 @@ package com.mendes.usuario.infrastructure.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.function.Function;
 
@@ -15,27 +16,25 @@ public class JwtUtil {
 
     private final SecretKey secretKey;
 
-    public JwtUtil() {
-        // Gera uma chave secreta segura para o HS256 na versão 0.11.5
-        this.secretKey = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+    public JwtUtil(@Value("${jwt.secret}") String secret) {
+        this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
     public String generateToken(String username) {
+        long now = System.currentTimeMillis();
         return Jwts.builder()
-                .setSubject(username)
-                .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60)) // 1 hora
+                .subject(username)
+                .issuedAt(new Date(now))
+                .expiration(new Date(now + 1000L * 60 * 60)) // 1 hora
                 .signWith(secretKey)
                 .compact();
     }
 
-    // Extrai uma informação específica (claim) do token
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
         final Claims claims = extractAllClaims(token);
         return claimsResolver.apply(claims);
     }
 
-    // Extrai todas as claims do token (Sintaxe correta para o JJWT 0.11.5)
     public Claims extractAllClaims(String token) {
         return Jwts.parser()
                 .verifyWith(secretKey)
@@ -43,6 +42,7 @@ public class JwtUtil {
                 .parseSignedClaims(token)
                 .getPayload();
     }
+
     public String extrairEmailDoToken(String token) {
         return extractClaim(token, Claims::getSubject);
     }
